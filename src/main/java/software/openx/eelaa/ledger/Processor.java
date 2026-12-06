@@ -95,25 +95,25 @@ final class Processor {
                 final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
                 final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
 
-                if (isAllowedTransaction(sourceWallet, destinationWallet, transaction)) {
-                    final var total = sourceWallet.get_thisTurnAccumulatedOverdraft() + transaction.getAmount();
-                    if (isSafeToAdd(sourceWallet.get_thisTurnAccumulatedOverdraft(), transaction.getAmount(), total)) {
-                        // Update cache here, because we will do the transaction in later time.
-                        succeededTransactionsCache.put(transaction, transaction);
-                        sourceWallet.set_thisTurnAccumulatedOverdraft(total);
-                        transaction.set_sourceWallet(sourceWallet);
-                        transaction.set_destinationWallet(destinationWallet);
-                    } else {
-                        transaction.set_failed(true);
-                        transaction.set_failReason("source_wallet_accumulated_overdraft.overflow");
-
-                        resetThisTurnAccumulatedOverdraftValues(transactions);
-                        return false;
-                    }
-                } else {
+                if (!isAllowedTransaction(sourceWallet, destinationWallet, transaction)) {
                     resetThisTurnAccumulatedOverdraftValues(transactions);
                     return false;
                 }
+
+                final var total = sourceWallet.get_thisTurnAccumulatedOverdraft() + transaction.getAmount();
+                if (!isSafeToAdd(sourceWallet.get_thisTurnAccumulatedOverdraft(), transaction.getAmount(), total)) {
+                    transaction.set_failed(true);
+                    transaction.set_failReason("source_wallet_accumulated_overdraft.overflow");
+
+                    resetThisTurnAccumulatedOverdraftValues(transactions);
+                    return false;
+                }
+
+                // Update cache here, because we will do the transaction in later time.
+                succeededTransactionsCache.put(transaction, transaction);
+                sourceWallet.set_thisTurnAccumulatedOverdraft(total);
+                transaction.set_sourceWallet(sourceWallet);
+                transaction.set_destinationWallet(destinationWallet);
             }
         }
 
