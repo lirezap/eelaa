@@ -85,6 +85,7 @@ final class Processor {
         for (final var transaction : transactions) {
             if (transaction != null) {
                 if (!isValidTransaction(transaction, now)) {
+                    resetThisTurnAccumulatedOverdraftValues(transactions);
                     return false;
                 }
 
@@ -331,8 +332,8 @@ final class Processor {
     }
 
     private boolean isSafeToAdd(final long first, final long second) {
-        final var r = first + second;
-        return ((first ^ r) & (second ^ r)) >= 0;
+        final var result = first + second;
+        return ((first ^ result) & (second ^ result)) >= 0;
     }
 
     private boolean isSafeToAdd(final long first, final long second, final long result) {
@@ -340,8 +341,8 @@ final class Processor {
     }
 
     private boolean isSafeToSubtract(final long first, final long second) {
-        final var r = first - second;
-        return ((first ^ second) & (first ^ r)) >= 0;
+        final var result = first - second;
+        return ((first ^ second) & (first ^ result)) >= 0;
     }
 
     private boolean isSafeToSubtract(final long first, final long second, final long result) {
