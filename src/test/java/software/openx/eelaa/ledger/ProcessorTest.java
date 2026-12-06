@@ -25,6 +25,74 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ProcessorTest {
 
     @Test
+    public void testProcessNullSafety() {
+        var processor = Processor.newInstance(new LedgerConfig.Builder()
+                .initialAccountsCap(1)
+                .initialWalletsPerAccountCap(1)
+                .succeededTransactionsCacheTTLSeconds(10)
+                .build());
+
+        var t1 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
+                String.format("%d:1", System.currentTimeMillis()),
+                "IRR",
+                1,
+                1,
+                "");
+
+        var t2 = new Transaction(
+                1,
+                1, 2,
+                1, 3,
+                String.format("%d:2", System.currentTimeMillis()),
+                "IRR",
+                1,
+                0,
+                "");
+
+        processor.process(t1, null, t2);
+        assertEquals(-1, processor.fetchWallet(1, 1, 1).getBalance());
+        assertEquals(0, processor.fetchWallet(1, 1, 2).getBalance());
+        assertEquals(1, processor.fetchWallet(1, 1, 3).getBalance());
+    }
+
+    @Test
+    public void testProcessAtomicallyNullSafety() {
+        var processor = Processor.newInstance(new LedgerConfig.Builder()
+                .initialAccountsCap(1)
+                .initialWalletsPerAccountCap(1)
+                .succeededTransactionsCacheTTLSeconds(10)
+                .build());
+
+        var t1 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
+                String.format("%d:1", System.currentTimeMillis()),
+                "IRR",
+                1,
+                1,
+                "");
+
+        var t2 = new Transaction(
+                1,
+                1, 2,
+                1, 3,
+                String.format("%d:2", System.currentTimeMillis()),
+                "IRR",
+                1,
+                0,
+                "");
+
+        assertTrue(processor.processAtomically(t1, null, t2));
+        assertEquals(-1, processor.fetchWallet(1, 1, 1).getBalance());
+        assertEquals(0, processor.fetchWallet(1, 1, 2).getBalance());
+        assertEquals(1, processor.fetchWallet(1, 1, 3).getBalance());
+    }
+
+    @Test
     public void testIdExistence() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)

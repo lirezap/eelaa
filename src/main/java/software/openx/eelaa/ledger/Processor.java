@@ -118,7 +118,9 @@ final class Processor {
         }
 
         for (final var transaction : transactions) {
-            doTransaction(transaction.get_sourceWallet(), transaction.get_destinationWallet(), transaction, now);
+            if (transaction != null) {
+                doTransaction(transaction.get_sourceWallet(), transaction.get_destinationWallet(), transaction, now);
+            }
         }
 
         return true;
