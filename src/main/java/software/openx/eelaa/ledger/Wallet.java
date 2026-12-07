@@ -38,7 +38,7 @@ public final class Wallet implements V1BinaryFrameSerializable, V1BinaryFrameDes
     private final int wallet;
     private final String currency;
     private long balance;
-    private long _thisTurnAccumulatedOverdraft;
+    private long _currentTurnAccumulatedAmount;
 
     Wallet(final int ledger, final long account, final int wallet) {
         this(ledger, account, wallet, "", 0);
@@ -50,7 +50,7 @@ public final class Wallet implements V1BinaryFrameSerializable, V1BinaryFrameDes
         this.wallet = wallet;
         this.currency = currency == null ? "" : currency;
         this.balance = balance;
-        this._thisTurnAccumulatedOverdraft = 0;
+        this._currentTurnAccumulatedAmount = 0;
     }
 
     @Override
@@ -119,16 +119,16 @@ public final class Wallet implements V1BinaryFrameSerializable, V1BinaryFrameDes
         return balance;
     }
 
-    public long get_thisTurnAccumulatedOverdraft() {
-        return _thisTurnAccumulatedOverdraft;
+    public long get_currentTurnAccumulatedAmount() {
+        return _currentTurnAccumulatedAmount;
     }
 
     public void setBalance(final long balance) {
         this.balance = balance;
     }
 
-    public void set_thisTurnAccumulatedOverdraft(final long _thisTurnAccumulatedOverdraft) {
-        this._thisTurnAccumulatedOverdraft = _thisTurnAccumulatedOverdraft;
+    public void set_currentTurnAccumulatedAmount(final long _currentTurnAccumulatedAmount) {
+        this._currentTurnAccumulatedAmount = _currentTurnAccumulatedAmount;
     }
 
     @Override
@@ -157,7 +157,7 @@ public final class Wallet implements V1BinaryFrameSerializable, V1BinaryFrameDes
                 ", wallet=" + wallet +
                 ", currency='" + currency + '\'' +
                 ", balance=" + balance +
-                ", _thisTurnAccumulatedOverdraft=" + _thisTurnAccumulatedOverdraft +
+                ", _currentTurnAccumulatedAmount=" + _currentTurnAccumulatedAmount +
                 '}';
     }
 }

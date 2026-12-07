@@ -85,7 +85,7 @@ final class Processor {
         for (final var transaction : transactions) {
             if (transaction != null) {
                 if (!isValidTransaction(transaction, now)) {
-                    resetThisTurnAccumulatedOverdraftValues(transactions);
+                    resetCurrentTurnAccumulatedAmounts(transactions);
                     return false;
                 }
 
@@ -96,22 +96,34 @@ final class Processor {
                 final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
 
                 if (!isAllowedTransaction(sourceWallet, destinationWallet, transaction)) {
-                    resetThisTurnAccumulatedOverdraftValues(transactions);
+                    resetCurrentTurnAccumulatedAmounts(transactions);
                     return false;
                 }
 
-                final var total = sourceWallet.get_thisTurnAccumulatedOverdraft() + transaction.getAmount();
-                if (!isSafeToAdd(sourceWallet.get_thisTurnAccumulatedOverdraft(), transaction.getAmount(), total)) {
+                var amount = sourceWallet.get_currentTurnAccumulatedAmount() - transaction.getAmount();
+                if (!isSafeToSubtract(
+                        sourceWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), amount)) {
+
                     transaction.set_failed(true);
-                    transaction.set_failReason("source_wallet_accumulated_overdraft.overflow");
-
-                    resetThisTurnAccumulatedOverdraftValues(transactions);
+                    transaction.set_failReason("source_wallet_accumulated_amount.arithmetic_error");
+                    resetCurrentTurnAccumulatedAmounts(transactions);
                     return false;
                 }
+                sourceWallet.set_currentTurnAccumulatedAmount(amount);
+
+                amount = destinationWallet.get_currentTurnAccumulatedAmount() + transaction.getAmount();
+                if (!isSafeToAdd(
+                        destinationWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), amount)) {
+
+                    transaction.set_failed(true);
+                    transaction.set_failReason("destination_wallet_accumulated_amount.arithmetic_error");
+                    resetCurrentTurnAccumulatedAmounts(transactions);
+                    return false;
+                }
+                destinationWallet.set_currentTurnAccumulatedAmount(amount);
 
                 // Update cache here, because we will do the transaction in later time.
                 succeededTransactionsCache.put(transaction, transaction);
-                sourceWallet.set_thisTurnAccumulatedOverdraft(total);
                 transaction.set_sourceWallet(sourceWallet);
                 transaction.set_destinationWallet(destinationWallet);
             }
@@ -215,17 +227,17 @@ final class Processor {
             return false;
         }
 
-        final var currentBalance = sourceWallet.getBalance() - sourceWallet.get_thisTurnAccumulatedOverdraft();
-        if (!isSafeToSubtract(sourceWallet.getBalance(), sourceWallet.get_thisTurnAccumulatedOverdraft(), currentBalance)) {
+        final var currentBalance = sourceWallet.getBalance() + sourceWallet.get_currentTurnAccumulatedAmount();
+        if (!isSafeToAdd(sourceWallet.getBalance(), sourceWallet.get_currentTurnAccumulatedAmount(), currentBalance)) {
             transaction.set_failed(true);
-            transaction.set_failReason("source_wallet_current_balance.underflow");
+            transaction.set_failReason("source_wallet_current_balance.arithmetic_error");
             return false;
         }
 
         final var finalBalance = currentBalance - transaction.getAmount();
         if (!isSafeToSubtract(currentBalance, transaction.getAmount(), finalBalance)) {
             transaction.set_failed(true);
-            transaction.set_failReason("source_wallet_final_balance.underflow");
+            transaction.set_failReason("source_wallet_final_balance.arithmetic_error");
             return false;
         }
 
@@ -237,7 +249,7 @@ final class Processor {
 
         if (!isSafeToAdd(destinationWallet.getBalance(), transaction.getAmount())) {
             transaction.set_failed(true);
-            transaction.set_failReason("destination_wallet_final_balance.overflow");
+            transaction.set_failReason("destination_wallet_final_balance.arithmetic_error");
             return false;
         }
 
@@ -255,7 +267,9 @@ final class Processor {
 
         // No need for addition/subtraction safety check here; Already checked before this step.
         succeededTransactionsCache.put(transaction, transaction);
-        sourceWallet.set_thisTurnAccumulatedOverdraft(0);
+        sourceWallet.set_currentTurnAccumulatedAmount(0);
+        destinationWallet.set_currentTurnAccumulatedAmount(0);
+
         sourceWallet.setBalance(sourceWallet.getBalance() - transaction.getAmount());
         destinationWallet.setBalance(destinationWallet.getBalance() + transaction.getAmount());
 
@@ -264,15 +278,18 @@ final class Processor {
         transaction.setTs(now);
     }
 
-    private void resetThisTurnAccumulatedOverdraftValues(final Transaction... transactions) {
+    private void resetCurrentTurnAccumulatedAmounts(final Transaction... transactions) {
         for (final var transaction : transactions) {
-            if (transaction != null && !transaction.is_failed()) {
+            if (transaction != null) {
                 final var accounts = getAccounts(transaction.getLedger());
                 final var sourceAccountWallets = getWallets(accounts, transaction.getSourceAccount());
+                final var destinationAccountWallets = getWallets(accounts, transaction.getDestinationAccount());
                 final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
+                final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
 
                 succeededTransactionsCache.invalidate(transaction);
-                sourceWallet.set_thisTurnAccumulatedOverdraft(0);
+                sourceWallet.set_currentTurnAccumulatedAmount(0);
+                destinationWallet.set_currentTurnAccumulatedAmount(0);
             }
         }
     }

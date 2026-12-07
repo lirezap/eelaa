@@ -1091,13 +1091,13 @@ public class ProcessorTest {
         assertEquals(1, sourceWallet.getWallet());
         assertEquals("IRR", sourceWallet.getCurrency());
         assertEquals(-1, sourceWallet.getBalance());
-        assertEquals(0, sourceWallet.get_thisTurnAccumulatedOverdraft());
+        assertEquals(0, sourceWallet.get_currentTurnAccumulatedAmount());
 
         assertEquals(1, destinationWallet.getLedger());
         assertEquals(2, destinationWallet.getAccount());
         assertEquals(1, destinationWallet.getWallet());
         assertEquals("IRR", destinationWallet.getCurrency());
-        assertEquals(0, destinationWallet.get_thisTurnAccumulatedOverdraft());
+        assertEquals(0, destinationWallet.get_currentTurnAccumulatedAmount());
     }
 
     @Test
