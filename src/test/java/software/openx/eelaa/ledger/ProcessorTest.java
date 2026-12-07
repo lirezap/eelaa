@@ -104,7 +104,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                "",
+                null,
                 "IRR",
                 0,
                 0,
@@ -114,22 +114,35 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
+                "",
+                "IRR",
+                0,
+                0,
+                "");
+
+        var t3 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
                 "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789123456789",
                 "IRR",
                 0,
                 0,
                 "");
 
-        processor.process(t1, t2);
+        processor.process(t1, t2, t3);
         assertTrue(t1.is_failed());
         assertEquals("id.not_valid", t1.get_failReason());
 
         assertTrue(t2.is_failed());
         assertEquals("id.not_valid", t2.get_failReason());
+
+        assertTrue(t3.is_failed());
+        assertEquals("id.not_valid", t3.get_failReason());
     }
 
     @Test
-    public void testLedger() {
+    public void testLedgerValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -165,7 +178,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testSourceAccount() {
+    public void testSourceAccountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -201,7 +214,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testSourceWallet() {
+    public void testSourceWalletValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -224,7 +237,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testDestinationAccount() {
+    public void testDestinationAccountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -260,7 +273,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testDestinationWallet() {
+    public void testDestinationWalletValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -283,7 +296,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testTransaction() {
+    public void testTransactionValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -306,7 +319,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testId() {
+    public void testIdFormatValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -314,6 +327,16 @@ public class ProcessorTest {
                 .build());
 
         var t1 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
+                "|",
+                "IRR",
+                0,
+                0,
+                "");
+
+        var t2 = new Transaction(
                 1,
                 1, 1,
                 1, 2,
@@ -323,21 +346,11 @@ public class ProcessorTest {
                 0,
                 "");
 
-        var t2 = new Transaction(
-                1,
-                1, 1,
-                1, 2,
-                "abc:",
-                "IRR",
-                0,
-                0,
-                "");
-
         var t3 = new Transaction(
                 1,
                 1, 1,
                 1, 2,
-                "1:",
+                "a:",
                 "IRR",
                 0,
                 0,
@@ -347,31 +360,45 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
+                "1:",
+                "IRR",
+                0,
+                0,
+                "");
+
+        var t5 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
                 String.format("%s:", System.currentTimeMillis() + 1000),
                 "IRR",
                 0,
                 0,
                 "");
 
-        processor.process(t1);
+        processor.processAtomically(t1);
         assertTrue(t1.is_failed());
-        assertEquals("id.not_valid", t1.get_failReason());
+        assertEquals("id.ts_part_not_valid", t1.get_failReason());
 
-        processor.process(t2);
+        processor.processAtomically(t2);
         assertTrue(t2.is_failed());
-        assertEquals("id.ts_part_not_valid", t2.get_failReason());
+        assertEquals("id.not_valid", t2.get_failReason());
 
-        processor.process(t3);
+        processor.processAtomically(t3);
         assertTrue(t3.is_failed());
         assertEquals("id.ts_part_not_valid", t3.get_failReason());
 
-        processor.process(t4);
+        processor.processAtomically(t4);
         assertTrue(t4.is_failed());
         assertEquals("id.ts_part_not_valid", t4.get_failReason());
+
+        processor.processAtomically(t5);
+        assertTrue(t5.is_failed());
+        assertEquals("id.ts_part_not_valid", t5.get_failReason());
     }
 
     @Test
-    public void testCurrency() {
+    public void testCurrencyValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -383,7 +410,7 @@ public class ProcessorTest {
                 1, 1,
                 1, 2,
                 String.format("%d:", System.currentTimeMillis()),
-                "",
+                null,
                 0,
                 0,
                 "");
@@ -393,21 +420,34 @@ public class ProcessorTest {
                 1, 1,
                 1, 2,
                 String.format("%d:", System.currentTimeMillis()),
-                "012345678901234567890123456789123",
+                "",
                 0,
                 0,
                 "");
 
-        processor.process(t1, t2);
+        var t3 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
+                String.format("%d:", System.currentTimeMillis()),
+                "ABCDEFGHABCDEFGHABCDEFGHABCDEFGHA",
+                0,
+                0,
+                "");
+
+        processor.process(t1, t2, t3);
         assertTrue(t1.is_failed());
         assertEquals("currency.not_valid", t1.get_failReason());
 
         assertTrue(t2.is_failed());
         assertEquals("currency.not_valid", t2.get_failReason());
+
+        assertTrue(t3.is_failed());
+        assertEquals("currency.not_valid", t3.get_failReason());
     }
 
     @Test
-    public void testAmount() {
+    public void testAmountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -430,7 +470,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testMaxOverdraftAmount() {
+    public void testMaxOverdraftAmountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
@@ -453,7 +493,7 @@ public class ProcessorTest {
     }
 
     @Test
-    public void testMetadata() {
+    public void testMetadataValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
                 .initialWalletsPerAccountCap(1)
