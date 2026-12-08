@@ -243,7 +243,7 @@ public sealed abstract class Ledger implements AutoCloseable permits LMDBBasedLe
     @Category({"Eelaa", "Ledger", "Performance", "Storage"})
     @Threshold("10 ms")
     @StackTrace(false)
-    private static class ProcessBatchEvent extends Event {
+    private static final class ProcessBatchEvent extends Event {
         @Label("Batch Size")
         public int batchSize;
 
@@ -256,7 +256,7 @@ public sealed abstract class Ledger implements AutoCloseable permits LMDBBasedLe
     @Category({"Eelaa", "Ledger", "Performance", "Storage"})
     @Threshold("10 ms")
     @StackTrace(false)
-    private static class ProcessBatchAtomicallyEvent extends Event {
+    private static final class ProcessBatchAtomicallyEvent extends Event {
         @Label("Batch Size")
         public int batchSize;
 
@@ -269,7 +269,7 @@ public sealed abstract class Ledger implements AutoCloseable permits LMDBBasedLe
     @Category({"Eelaa", "Ledger", "Performance", "Memory"})
     @Threshold("1 ms")
     @StackTrace(false)
-    private static class FetchAccountEvent extends Event {
+    private static final class FetchAccountEvent extends Event {
     }
 
     @Name("software.openx.FetchWallet")
@@ -277,7 +277,7 @@ public sealed abstract class Ledger implements AutoCloseable permits LMDBBasedLe
     @Category({"Eelaa", "Ledger", "Performance", "Memory"})
     @Threshold("1 ms")
     @StackTrace(false)
-    private static class FetchWalletEvent extends Event {
+    private static final class FetchWalletEvent extends Event {
     }
 
     @Name("software.openx.FetchTransaction")
@@ -285,6 +285,6 @@ public sealed abstract class Ledger implements AutoCloseable permits LMDBBasedLe
     @Category({"Eelaa", "Ledger", "Performance", "Memory"})
     @Threshold("1 ms")
     @StackTrace(false)
-    private static class FetchTransactionEvent extends Event {
+    private static final class FetchTransactionEvent extends Event {
     }
 }
