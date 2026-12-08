@@ -376,23 +376,23 @@ public class ProcessorTest {
                 0,
                 "");
 
-        processor.processAtomically(t1);
+        processor.process(t1);
         assertTrue(t1.is_failed());
         assertEquals("id.ts_part_not_valid", t1.get_failReason());
 
-        processor.processAtomically(t2);
+        processor.process(t2);
         assertTrue(t2.is_failed());
         assertEquals("id.not_valid", t2.get_failReason());
 
-        processor.processAtomically(t3);
+        processor.process(t3);
         assertTrue(t3.is_failed());
         assertEquals("id.ts_part_not_valid", t3.get_failReason());
 
-        processor.processAtomically(t4);
+        processor.process(t4);
         assertTrue(t4.is_failed());
         assertEquals("id.ts_part_not_valid", t4.get_failReason());
 
-        processor.processAtomically(t5);
+        processor.process(t5);
         assertTrue(t5.is_failed());
         assertEquals("id.ts_part_not_valid", t5.get_failReason());
     }
@@ -590,6 +590,43 @@ public class ProcessorTest {
     }
 
     @Test
+    public void testSourceWalletFinalBalanceArithmeticError() {
+        var processor = Processor.newInstance(new LedgerConfig.Builder()
+                .initialAccountsCap(1)
+                .initialWalletsPerAccountCap(1)
+                .succeededTransactionsCacheTTLSeconds(10)
+                .build());
+
+        var t1 = new Transaction(
+                1,
+                1, 1,
+                1, 2,
+                String.format("%d:1", System.currentTimeMillis()),
+                "IRR",
+                Long.MAX_VALUE,
+                Long.MAX_VALUE,
+                "");
+
+        var t2 = new Transaction(
+                1,
+                1, 1,
+                1, 3,
+                String.format("%d:2", System.currentTimeMillis()),
+                "IRR",
+                Long.MAX_VALUE,
+                Long.MAX_VALUE,
+                "");
+
+        assertFalse(processor.processAtomically(t1, t2));
+        assertTrue(t2.is_failed());
+        assertEquals("source_wallet_final_balance.arithmetic_error", t2.get_failReason());
+
+        assertEquals(0, processor.fetchWallet(1, 1, 1).getBalance());
+        assertEquals(0, processor.fetchWallet(1, 1, 2).getBalance());
+        assertEquals(0, processor.fetchWallet(1, 1, 3).getBalance());
+    }
+
+    @Test
     public void testBalanceNotEnough() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
@@ -634,6 +671,40 @@ public class ProcessorTest {
 
         assertTrue(t3.is_failed());
         assertEquals("balance.not_enough", t3.get_failReason());
+    }
+
+    @Test
+    public void testDestinationWalletFinalBalanceArithmeticError() {
+        var processor = Processor.newInstance(new LedgerConfig.Builder()
+                .initialAccountsCap(1)
+                .initialWalletsPerAccountCap(1)
+                .succeededTransactionsCacheTTLSeconds(10)
+                .build());
+
+        var t1 = new Transaction(
+                1,
+                1, 1,
+                1, 3,
+                String.format("%d:1", System.currentTimeMillis()),
+                "IRR",
+                Long.MAX_VALUE,
+                Long.MAX_VALUE,
+                "");
+        processor.process(t1);
+
+        var t2 = new Transaction(
+                1,
+                1, 2,
+                1, 3,
+                String.format("%d:2", System.currentTimeMillis()),
+                "IRR",
+                Long.MAX_VALUE,
+                Long.MAX_VALUE,
+                "");
+
+        processor.process(t2);
+        assertTrue(t2.is_failed());
+        assertEquals("destination_wallet_final_balance.arithmetic_error", t2.get_failReason());
     }
 
     @Test
