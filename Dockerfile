@@ -16,4 +16,9 @@ USER app
 EXPOSE 7178
 
 ENTRYPOINT ["java"]
-CMD ["-XX:+ExitOnOutOfMemoryError", "-Xms512m", "-Xmx8g", "-XX:StartFlightRecording:dumponexit=true,maxage=10d,maxsize=10GB,name=eelaa", "-jar","eelaa.jar"]
+CMD [
+    "-XX:+ExitOnOutOfMemoryError",
+    "-Xms512m", "-Xmx8g",
+    "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=95.0",
+    "-XX:StartFlightRecording:dumponexit=true,maxage=10d,maxsize=10GB,name=eelaa",
+    "-jar","eelaa.jar"]
