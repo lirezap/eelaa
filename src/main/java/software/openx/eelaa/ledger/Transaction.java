@@ -52,6 +52,7 @@ public final class Transaction implements V1BinaryFrameSerializable, V1BinaryFra
     private Wallet _sourceWallet;
     private Wallet _destinationWallet;
     private MemorySegment _memoryPointer;
+    private boolean _addedToCacheCurrentTurn;
 
     Transaction(final int ledger, final String id) {
         this(ledger, 0, 0, 0, 0, id, "", 0, 0, "");
@@ -79,6 +80,7 @@ public final class Transaction implements V1BinaryFrameSerializable, V1BinaryFra
         this._sourceWallet = null;
         this._destinationWallet = null;
         this._memoryPointer = null;
+        this._addedToCacheCurrentTurn = false;
     }
 
     private Transaction(final int ledger, final long sourceAccount, final int sourceWallet,
@@ -319,6 +321,10 @@ public final class Transaction implements V1BinaryFrameSerializable, V1BinaryFra
         return _memoryPointer;
     }
 
+    public boolean is_addedToCacheCurrentTurn() {
+        return _addedToCacheCurrentTurn;
+    }
+
     public void setSourceWalletNewBalance(final long sourceWalletNewBalance) {
         this.sourceWalletNewBalance = sourceWalletNewBalance;
     }
@@ -349,6 +355,10 @@ public final class Transaction implements V1BinaryFrameSerializable, V1BinaryFra
 
     public void set_memoryPointer(final MemorySegment _memoryPointer) {
         this._memoryPointer = _memoryPointer;
+    }
+
+    public void set_addedToCacheCurrentTurn(boolean _addedToCacheCurrentTurn) {
+        this._addedToCacheCurrentTurn = _addedToCacheCurrentTurn;
     }
 
     @Override
@@ -388,6 +398,7 @@ public final class Transaction implements V1BinaryFrameSerializable, V1BinaryFra
                 ", _sourceWallet=" + _sourceWallet +
                 ", _destinationWallet=" + _destinationWallet +
                 ", _memoryPointer=" + _memoryPointer +
+                ", _addedToCacheCurrentTurn=" + _addedToCacheCurrentTurn +
                 '}';
     }
 }

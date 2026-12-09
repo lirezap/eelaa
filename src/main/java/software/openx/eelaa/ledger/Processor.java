@@ -125,6 +125,7 @@ final class Processor {
 
                 // Update cache here, because we will do the transaction in later time.
                 succeededTransactionsCache.put(transaction, transaction);
+                transaction.set_addedToCacheCurrentTurn(true);
                 transaction.set_sourceWallet(sourceWallet);
                 transaction.set_destinationWallet(destinationWallet);
             }
@@ -269,7 +270,9 @@ final class Processor {
                                final long now) {
 
         // No need for addition/subtraction safety check here; Already checked before this step.
+        // Resetting to default values.
         succeededTransactionsCache.put(transaction, transaction);
+        transaction.set_addedToCacheCurrentTurn(false);
         sourceWallet.set_currentTurnAccumulatedAmount(0);
         destinationWallet.set_currentTurnAccumulatedAmount(0);
 
@@ -290,7 +293,10 @@ final class Processor {
                 final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
                 final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
 
-                succeededTransactionsCache.invalidate(transaction);
+                if (transaction.is_addedToCacheCurrentTurn()) {
+                    succeededTransactionsCache.invalidate(transaction);
+                    transaction.set_addedToCacheCurrentTurn(false);
+                }
                 sourceWallet.set_currentTurnAccumulatedAmount(0);
                 destinationWallet.set_currentTurnAccumulatedAmount(0);
             }
