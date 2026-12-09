@@ -241,7 +241,9 @@ final class Processor {
             return false;
         }
 
-        if (finalBalance < 0 && -finalBalance > transaction.getMaxOverdraftAmount()) {
+        if (finalBalance == Long.MIN_VALUE ||
+                (finalBalance < 0 && -finalBalance > transaction.getMaxOverdraftAmount())) {
+
             transaction.set_failed(true);
             transaction.set_failReason("balance.not_enough");
             return false;
