@@ -269,13 +269,14 @@ final class Processor {
     private void doTransaction(final Wallet sourceWallet, final Wallet destinationWallet, final Transaction transaction,
                                final long now) {
 
-        // No need for addition/subtraction safety check here; Already checked before this step.
-        // Resetting to default values.
         succeededTransactionsCache.put(transaction, transaction);
+
+        // Resetting to default values.
         transaction.set_addedToCacheCurrentTurn(false);
         sourceWallet.set_currentTurnAccumulatedAmount(0);
         destinationWallet.set_currentTurnAccumulatedAmount(0);
 
+        // No need for addition/subtraction safety check here; Already checked before this step.
         sourceWallet.setBalance(sourceWallet.getBalance() - transaction.getAmount());
         destinationWallet.setBalance(destinationWallet.getBalance() + transaction.getAmount());
 
