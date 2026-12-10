@@ -53,6 +53,10 @@ public final class Wallet implements V1BinaryFrameSerializable, V1BinaryFrameDes
         this._currentTurnAccumulatedAmount = 0;
     }
 
+    Wallet copy() {
+        return new Wallet(ledger, account, wallet, currency, balance);
+    }
+
     @Override
     public int dataLength() {
         return Math.addExact(24, StringUtil.requiredNullTerminatedUTF8BytesLength(currency));

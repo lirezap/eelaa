@@ -149,7 +149,15 @@ final class Processor {
     public ObjectOpenHashSet<Wallet> fetchAccount(final int ledger, final long account) {
         final var accounts = ledgers.get(ledger);
         if (accounts != null) {
-            return accounts.get(account);
+            final var wallets = accounts.get(account);
+            if (wallets != null) {
+                final var walletsCopied = new ObjectOpenHashSet<Wallet>(wallets.size());
+                for (final var element : wallets) {
+                    walletsCopied.add(element.copy());
+                }
+
+                return walletsCopied;
+            }
         }
 
         return null;
