@@ -101,31 +101,32 @@ final class Processor {
                     return false;
                 }
 
-                var amount = sourceWallet.get_currentTurnAccumulatedAmount() - transaction.getAmount();
+                final var source = sourceWallet.get_currentTurnAccumulatedAmount() - transaction.getAmount();
                 if (!isSafeToSubtract(
-                        sourceWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), amount)) {
+                        sourceWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), source)) {
 
                     transaction.set_failed(true);
                     transaction.set_failReason("source_wallet_accumulated_amount.arithmetic_error");
                     resetCurrentTurnAccumulatedAmounts(transactions);
                     return false;
                 }
-                sourceWallet.set_currentTurnAccumulatedAmount(amount);
 
-                amount = destinationWallet.get_currentTurnAccumulatedAmount() + transaction.getAmount();
+                final var destination = destinationWallet.get_currentTurnAccumulatedAmount() + transaction.getAmount();
                 if (!isSafeToAdd(
-                        destinationWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), amount)) {
+                        destinationWallet.get_currentTurnAccumulatedAmount(), transaction.getAmount(), destination)) {
 
                     transaction.set_failed(true);
                     transaction.set_failReason("destination_wallet_accumulated_amount.arithmetic_error");
                     resetCurrentTurnAccumulatedAmounts(transactions);
                     return false;
                 }
-                destinationWallet.set_currentTurnAccumulatedAmount(amount);
 
                 // Update cache here, because we will do the transaction in later time.
                 succeededTransactionsCache.put(transaction, transaction);
                 transaction.set_addedToCacheCurrentTurn(true);
+                sourceWallet.set_currentTurnAccumulatedAmount(source);
+                destinationWallet.set_currentTurnAccumulatedAmount(destination);
+
                 transaction.set_sourceWallet(sourceWallet);
                 transaction.set_destinationWallet(destinationWallet);
             }
@@ -229,29 +230,37 @@ final class Processor {
             return false;
         }
 
-        final var currentBalance = sourceWallet.getBalance() + sourceWallet.get_currentTurnAccumulatedAmount();
-        if (!isSafeToAdd(sourceWallet.getBalance(), sourceWallet.get_currentTurnAccumulatedAmount(), currentBalance)) {
+        final var sourceCurrentBalance = sourceWallet.getBalance() + sourceWallet.get_currentTurnAccumulatedAmount();
+        if (!isSafeToAdd(sourceWallet.getBalance(), sourceWallet.get_currentTurnAccumulatedAmount(), sourceCurrentBalance)) {
             transaction.set_failed(true);
             transaction.set_failReason("source_wallet_current_balance.arithmetic_error");
             return false;
         }
 
-        final var finalBalance = currentBalance - transaction.getAmount();
-        if (!isSafeToSubtract(currentBalance, transaction.getAmount(), finalBalance)) {
+        final var sourceFinalBalance = sourceCurrentBalance - transaction.getAmount();
+        if (!isSafeToSubtract(sourceCurrentBalance, transaction.getAmount(), sourceFinalBalance)) {
             transaction.set_failed(true);
             transaction.set_failReason("source_wallet_final_balance.arithmetic_error");
             return false;
         }
 
-        if (finalBalance == Long.MIN_VALUE ||
-                (finalBalance < 0 && -finalBalance > transaction.getMaxOverdraftAmount())) {
+        if (sourceFinalBalance == Long.MIN_VALUE ||
+                (sourceFinalBalance < 0 && -sourceFinalBalance > transaction.getMaxOverdraftAmount())) {
 
             transaction.set_failed(true);
             transaction.set_failReason("balance.not_enough");
             return false;
         }
 
-        if (!isSafeToAdd(destinationWallet.getBalance(), transaction.getAmount())) {
+        final var destinationCurrentBalance = destinationWallet.getBalance() + destinationWallet.get_currentTurnAccumulatedAmount();
+        if (!isSafeToAdd(destinationWallet.getBalance(), destinationWallet.get_currentTurnAccumulatedAmount(), destinationCurrentBalance)) {
+            transaction.set_failed(true);
+            transaction.set_failReason("destination_wallet_current_balance.arithmetic_error");
+            return false;
+        }
+
+        final var destinationFinalBalance = destinationCurrentBalance + transaction.getAmount();
+        if (!isSafeToAdd(destinationCurrentBalance, transaction.getAmount(), destinationFinalBalance)) {
             transaction.set_failed(true);
             transaction.set_failReason("destination_wallet_final_balance.arithmetic_error");
             return false;
@@ -287,17 +296,17 @@ final class Processor {
 
     private void resetCurrentTurnAccumulatedAmounts(final Transaction... transactions) {
         for (final var transaction : transactions) {
-            if (transaction != null) {
+            if (transaction != null && transaction.is_addedToCacheCurrentTurn()) {
                 final var accounts = getAccounts(transaction.getLedger());
                 final var sourceAccountWallets = getWallets(accounts, transaction.getSourceAccount());
                 final var destinationAccountWallets = getWallets(accounts, transaction.getDestinationAccount());
                 final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
                 final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
 
-                if (transaction.is_addedToCacheCurrentTurn()) {
-                    succeededTransactionsCache.invalidate(transaction);
-                    transaction.set_addedToCacheCurrentTurn(false);
-                }
+                succeededTransactionsCache.invalidate(transaction);
+
+                // Resetting to default values.
+                transaction.set_addedToCacheCurrentTurn(false);
                 sourceWallet.set_currentTurnAccumulatedAmount(0);
                 destinationWallet.set_currentTurnAccumulatedAmount(0);
             }
@@ -360,18 +369,8 @@ final class Processor {
         return new Wallet(t.getLedger(), t.getDestinationAccount(), t.getDestinationWallet(), t.getCurrency(), 0);
     }
 
-    private boolean isSafeToAdd(final long first, final long second) {
-        final var result = first + second;
-        return ((first ^ result) & (second ^ result)) >= 0;
-    }
-
     private boolean isSafeToAdd(final long first, final long second, final long result) {
         return ((first ^ result) & (second ^ result)) >= 0;
-    }
-
-    private boolean isSafeToSubtract(final long first, final long second) {
-        final var result = first - second;
-        return ((first ^ second) & (first ^ result)) >= 0;
     }
 
     private boolean isSafeToSubtract(final long first, final long second, final long result) {

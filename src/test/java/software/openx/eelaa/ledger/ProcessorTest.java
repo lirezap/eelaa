@@ -1039,7 +1039,7 @@ public class ProcessorTest {
         var w3 = processor.fetchWallet(1, 1, 3);
         assertEquals(0, w1.getBalance());
         assertEquals(0, w2.getBalance());
-        assertEquals(0, w3.getBalance());
+        assertNull(w3);
     }
 
     @Test
@@ -1087,7 +1087,7 @@ public class ProcessorTest {
         var w3 = processor.fetchWallet(1, 1, 3);
         assertEquals(0, w1.getBalance());
         assertEquals(0, w2.getBalance());
-        assertEquals(0, w3.getBalance());
+        assertNull(w3);
     }
 
     @Test
