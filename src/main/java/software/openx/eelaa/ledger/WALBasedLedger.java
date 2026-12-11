@@ -196,7 +196,7 @@ final class WALBasedLedger extends Ledger {
     @Category({"Eelaa", "WALBasedLedger", "Performance", "Storage"})
     @Threshold("5 ms")
     @StackTrace(false)
-    private static class FetchWALBasedTransaction extends Event {
+    private static final class FetchWALBasedTransaction extends Event {
         public boolean found;
     }
 
@@ -205,6 +205,6 @@ final class WALBasedLedger extends Ledger {
     @Category({"Eelaa", "WALBasedLedger", "Performance", "Storage"})
     @Threshold("5 ms")
     @StackTrace(false)
-    private static class FetchWALBasedRecordsStatement extends Event {
+    private static final class FetchWALBasedRecordsStatement extends Event {
     }
 }

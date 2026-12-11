@@ -205,7 +205,7 @@ final class LMDBBasedLedger extends Ledger {
     @Category({"Eelaa", "LMDBBasedLedger", "Performance", "Storage"})
     @Threshold("5 ms")
     @StackTrace(false)
-    private static class FetchLMDBBasedTransaction extends Event {
+    private static final class FetchLMDBBasedTransaction extends Event {
         public boolean found;
     }
 
@@ -214,6 +214,6 @@ final class LMDBBasedLedger extends Ledger {
     @Category({"Eelaa", "LMDBBasedLedger", "Performance", "Storage"})
     @Threshold("5 ms")
     @StackTrace(false)
-    private static class FetchLMDBBasedRecordsStatement extends Event {
+    private static final class FetchLMDBBasedRecordsStatement extends Event {
     }
 }
