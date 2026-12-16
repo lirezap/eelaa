@@ -75,11 +75,11 @@ export LIBRARIES_NATIVE_LMDB_PATH="/the/path/to/liblmdb.dylib"
 For example:
 
 ```bash
-export LIBRARIES_NATIVE_LZ4_PATH="/opt/homebrew/Cellar/lz4/1.10.0/lib/liblz4.dylib"
+export LIBRARIES_NATIVE_LZ4_PATH="/opt/homebrew/Cellar/lz4/1.11.1/lib/liblz4.dylib"
 ```
 
 ```bash
-export LIBRARIES_NATIVE_LMDB_PATH="/opt/homebrew/Cellar/lmdb/0.9.35/lib/liblmdb.dylib"
+export LIBRARIES_NATIVE_LMDB_PATH="/opt/homebrew/Cellar/lmdb/1.0.4/lib/liblmdb.dylib"
 ```
 
 At final step run:
@@ -88,7 +88,9 @@ At final step run:
 ./scripts/test.sh
 ```
 
-You are now ready to import the project into your IDE to test/develop further.
+You are now ready to import the project into your IDE to test/develop further. Also note the versions of native
+libraries used in tests; Both are 1.x.y versions, any version you use for running tests must be used for production
+as well.
 
 ---
 
