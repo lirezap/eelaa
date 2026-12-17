@@ -7,7 +7,7 @@ second. It can be used as a GL module of a core banking platform or as wallet in
 
 - Includes two types of ledgers, both are crash-safe and ACID compliant
     - Fast: WAL-based, NTP-dependent and very fast GL able to handle a million of transactions per second.
-    - Default: Fast and safe memory mapped GL able to handle 500K transactions per second.
+    - Default: Fast and safe memory mapped GL able to handle 500k transactions per second.
 - Multiple independent ledger instances in a single eelaa process
 - Single and batch transactions processing
 - Atomic (all or none) batch transactions processing
@@ -39,7 +39,7 @@ delegated to mature infrastructure such as DRBD instead of implementing distribu
 
 ---
 
-### REST APIs
+### REST API
 
 Documentation can be found at [REST API Documentation](REST_API_DOC.md).
 
@@ -55,14 +55,14 @@ Documentation in progress.
 
 - JDK 27
     - ```curl -s "https://get.sdkman.io" | bash```
-    - ```sdk install java 27.0.0-oracle```
+    - ```sdk install java 27.0.1.1-oracle```
 - LZ4 Compression Library
     - ```/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"```
     - ```brew install lz4```
 - LMDB
     - ```brew install lmdb```
 
-Then after, set the following environment variable:
+Then after, set the following environment variables:
 
 ```bash
 export LIBRARIES_NATIVE_LZ4_PATH="/the/path/to/liblz4.dylib"
