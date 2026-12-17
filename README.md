@@ -41,7 +41,7 @@ delegated to mature infrastructure such as DRBD instead of implementing distribu
 
 ### REST APIs
 
-Documentation can be found at [REST APIs Documentation](REST_API_DOC.md).
+Documentation can be found at [REST API Documentation](REST_API_DOC.md).
 
 ---
 
