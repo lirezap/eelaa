@@ -166,18 +166,15 @@ final class Processor {
     public Wallet fetchWallet(final int ledger, final long account, final int wallet) {
         final var wallets = fetchAccount(ledger, account);
         if (wallets != null) {
-            final var builtForEqualityCheck = new Wallet(ledger, account, wallet);
-            for (final var element : wallets) {
-                if (element.equals(builtForEqualityCheck)) {
-                    return element;
-                }
-            }
+            // The new wallet is created for equality check.
+            return wallets.get(new Wallet(ledger, account, wallet));
         }
 
         return null;
     }
 
     public Transaction fetchTransaction(final int ledger, final String id) {
+        // The new transaction is created for equality check.
         return succeededTransactionsCache.getIfPresent(new Transaction(ledger, id));
     }
 
@@ -185,11 +182,9 @@ final class Processor {
         try {
             for (final var transaction : transactions) {
                 if (transaction != null && !transaction.is_failed()) {
-                    final var accounts = getAccounts(transaction.getLedger());
-                    final var sourceAccountWallets = getWallets(accounts, transaction.getSourceAccount());
-                    final var destinationAccountWallets = getWallets(accounts, transaction.getDestinationAccount());
-                    final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
-                    final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
+                    // Always have these references filled at this step.
+                    final var sourceWallet = transaction.get_sourceWallet();
+                    final var destinationWallet = transaction.get_destinationWallet();
 
                     // No need for addition/subtraction safety check for reversal.
                     sourceWallet.setBalance(sourceWallet.getBalance() + transaction.getAmount());
@@ -311,18 +306,12 @@ final class Processor {
         try {
             for (final var transaction : transactions) {
                 if (transaction != null && transaction.is_addedToCacheCurrentTurn()) {
-                    final var accounts = getAccounts(transaction.getLedger());
-                    final var sourceAccountWallets = getWallets(accounts, transaction.getSourceAccount());
-                    final var destinationAccountWallets = getWallets(accounts, transaction.getDestinationAccount());
-                    final var sourceWallet = putAndGetSourceAccountWallet(sourceAccountWallets, transaction);
-                    final var destinationWallet = putAndGetDestinationAccountWallet(destinationAccountWallets, transaction);
-
                     succeededTransactionsCache.invalidate(transaction);
 
                     // Resetting to default values.
                     transaction.set_addedToCacheCurrentTurn(false);
-                    sourceWallet.set_currentTurnAccumulatedAmount(0);
-                    destinationWallet.set_currentTurnAccumulatedAmount(0);
+                    transaction.get_sourceWallet().set_currentTurnAccumulatedAmount(0);
+                    transaction.get_destinationWallet().set_currentTurnAccumulatedAmount(0);
                 }
             }
         } catch (final Throwable cause) {
