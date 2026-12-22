@@ -332,51 +332,53 @@ final class Processor {
     }
 
     private Long2ObjectOpenHashMap<ObjectOpenHashSet<Wallet>> getAccounts(final int ledger) {
-        if (ledgers.containsKey(ledger)) {
-            return ledgers.get(ledger);
-        } else {
-            final var accounts = new Long2ObjectOpenHashMap<ObjectOpenHashSet<Wallet>>(initialAccountsCap);
+        var accounts = ledgers.get(ledger);
+        if (accounts == null) {
+            accounts = new Long2ObjectOpenHashMap<>(initialAccountsCap);
             ledgers.put(ledger, accounts);
-            return accounts;
         }
+
+        return accounts;
     }
 
     private ObjectOpenHashSet<Wallet> getWallets(final Long2ObjectOpenHashMap<ObjectOpenHashSet<Wallet>> accounts,
                                                  final long account) {
 
-        if (accounts.containsKey(account)) {
-            return accounts.get(account);
-        } else {
-            final var wallets = new ObjectOpenHashSet<Wallet>(initialWalletsPerAccountCap);
+        var wallets = accounts.get(account);
+        if (wallets == null) {
+            wallets = new ObjectOpenHashSet<>(initialWalletsPerAccountCap);
             accounts.put(account, wallets);
-            return wallets;
         }
+
+        return wallets;
     }
 
     private Wallet putAndGetSourceAccountWallet(final ObjectOpenHashSet<Wallet> wallets,
                                                 final Transaction transaction) {
 
         final var wallet = sourceWalletOf(transaction);
-        for (final var element : wallets) {
-            if (element.equals(wallet))
-                return element;
-        }
+        final var foundWallet = wallets.get(wallet);
 
-        wallets.add(wallet);
-        return wallet;
+        if (foundWallet != null) {
+            return foundWallet;
+        } else {
+            wallets.add(wallet);
+            return wallet;
+        }
     }
 
     private Wallet putAndGetDestinationAccountWallet(final ObjectOpenHashSet<Wallet> wallets,
                                                      final Transaction transaction) {
 
         final var wallet = destinationWalletOf(transaction);
-        for (final var element : wallets) {
-            if (element.equals(wallet))
-                return element;
-        }
+        final var foundWallet = wallets.get(wallet);
 
-        wallets.add(wallet);
-        return wallet;
+        if (foundWallet != null) {
+            return foundWallet;
+        } else {
+            wallets.add(wallet);
+            return wallet;
+        }
     }
 
     private Wallet sourceWalletOf(final Transaction t) {
