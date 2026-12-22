@@ -200,17 +200,8 @@ final class Processor {
 
     public void loadWallets(final List<Wallet> ws) {
         for (final var w : ws) {
-            var accounts = ledgers.get(w.getLedger());
-            if (accounts == null) {
-                ledgers.put(w.getLedger(), new Long2ObjectOpenHashMap<>(initialAccountsCap));
-            }
-            accounts = ledgers.get(w.getLedger());
-
-            var wallets = accounts.get(w.getAccount());
-            if (wallets == null) {
-                accounts.put(w.getAccount(), new ObjectOpenHashSet<>(initialWalletsPerAccountCap));
-            }
-            wallets = accounts.get(w.getAccount());
+            final var accounts = getAccounts(w.getLedger());
+            final var wallets = getWallets(accounts, w.getAccount());
 
             wallets.add(new Wallet(w.getLedger(), w.getAccount(), w.getWallet(), w.getCurrency(), w.getBalance()));
         }
