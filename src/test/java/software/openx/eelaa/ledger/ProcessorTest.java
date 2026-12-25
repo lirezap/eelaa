@@ -28,7 +28,7 @@ public class ProcessorTest {
     public void testProcessNullSafety() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -62,7 +62,7 @@ public class ProcessorTest {
     public void testProcessAtomicallyNullSafety() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -96,7 +96,7 @@ public class ProcessorTest {
     public void testIdExistence() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -145,7 +145,7 @@ public class ProcessorTest {
     public void testLedgerValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -153,7 +153,7 @@ public class ProcessorTest {
                 0,
                 1, 1,
                 1, 2,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -163,7 +163,7 @@ public class ProcessorTest {
                 -1,
                 1, 1,
                 1, 2,
-                "ts:id2",
+                String.format("%d:2", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -181,7 +181,7 @@ public class ProcessorTest {
     public void testSourceAccountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -189,7 +189,7 @@ public class ProcessorTest {
                 1,
                 0, 1,
                 1, 2,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -199,7 +199,7 @@ public class ProcessorTest {
                 1,
                 -1, 1,
                 1, 2,
-                "ts:id2",
+                String.format("%d:2", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -217,7 +217,7 @@ public class ProcessorTest {
     public void testSourceWalletValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -225,7 +225,7 @@ public class ProcessorTest {
                 1,
                 1, 0,
                 1, 2,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -240,7 +240,7 @@ public class ProcessorTest {
     public void testDestinationAccountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -248,7 +248,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 0, 2,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -258,7 +258,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 -1, 2,
-                "ts:id2",
+                String.format("%d:2", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -276,7 +276,7 @@ public class ProcessorTest {
     public void testDestinationWalletValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -284,7 +284,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 0,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -299,7 +299,7 @@ public class ProcessorTest {
     public void testTransactionValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -307,7 +307,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 1,
-                "ts:id1",
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
@@ -322,7 +322,7 @@ public class ProcessorTest {
     public void testIdFormatValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -401,7 +401,7 @@ public class ProcessorTest {
     public void testCurrencyValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -409,7 +409,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:1", System.currentTimeMillis()),
                 null,
                 0,
                 0,
@@ -419,7 +419,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:2", System.currentTimeMillis()),
                 "",
                 0,
                 0,
@@ -429,7 +429,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:3", System.currentTimeMillis()),
                 "ABCDEFGHABCDEFGHABCDEFGHABCDEFGHA",
                 0,
                 0,
@@ -450,7 +450,7 @@ public class ProcessorTest {
     public void testAmountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -458,7 +458,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 -1,
                 0,
@@ -473,7 +473,7 @@ public class ProcessorTest {
     public void testMaxOverdraftAmountValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -481,7 +481,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 -1,
@@ -496,7 +496,7 @@ public class ProcessorTest {
     public void testMetadataValidation() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -504,7 +504,7 @@ public class ProcessorTest {
                 1,
                 1, 1,
                 1, 2,
-                String.format("%d:", System.currentTimeMillis()),
+                String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 0,
                 0,
