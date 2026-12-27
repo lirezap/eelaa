@@ -1216,7 +1216,7 @@ public class ProcessorTest {
     public void testFetchTransactionWithBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -1257,7 +1257,7 @@ public class ProcessorTest {
     public void testFetchTransactionWithAtomicBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -1298,7 +1298,7 @@ public class ProcessorTest {
     public void testReverseBalancesOfSucceededTransactions() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
