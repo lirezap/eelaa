@@ -54,6 +54,7 @@ final class GLFileSynchronizer implements Runnable, AutoCloseable {
     private final int transactionsDbi;
     private final int walletsDbi;
     private final int ledgersDbi;
+    private boolean closed;
 
     private GLFileSynchronizer(final ExecutorService executor, final LZ4 lz4,
                                final ThreadConfinedAtomicFile transactionsFile, final LMDBManager lmdbManager,
@@ -68,6 +69,7 @@ final class GLFileSynchronizer implements Runnable, AutoCloseable {
         this.transactionsDbi = transactionsDbi;
         this.walletsDbi = walletsDbi;
         this.ledgersDbi = ledgersDbi;
+        this.closed = false;
     }
 
     public static GLFileSynchronizer newInstance(final LedgerConfig ledgerConfig, final LZ4 lz4,
@@ -124,28 +126,30 @@ final class GLFileSynchronizer implements Runnable, AutoCloseable {
 
     @Override
     public void run() {
-        try {
-            if (transactionsFile.durabilitySize().get() > 256) {
-                // We have some data to sync.
-                try (final var arena = Arena.ofShared()) {
-                    final var latestSyncedSizeSegment = lmdbManager.get(metadataDbi, glFileLatestSyncedSizeKey, arena);
-                    if (latestSyncedSizeSegment == NULL) {
-                        syncFrom(256, arena);
-                    } else {
-                        final var latestSyncedSize = latestSyncedSizeSegment.get(JAVA_LONG, 0);
-                        if (transactionsFile.durabilitySize().get() > latestSyncedSize) {
-                            syncFrom(latestSyncedSize, arena);
+        if (!closed) {
+            try {
+                if (transactionsFile.durabilitySize().get() > 256) {
+                    // We have some data to sync.
+                    try (final var arena = Arena.ofShared()) {
+                        final var latestSyncedSizeSegment = lmdbManager.get(metadataDbi, glFileLatestSyncedSizeKey, arena);
+                        if (latestSyncedSizeSegment == NULL) {
+                            syncFrom(256, arena);
+                        } else {
+                            final var latestSyncedSize = latestSyncedSizeSegment.get(JAVA_LONG, 0);
+                            if (transactionsFile.durabilitySize().get() > latestSyncedSize) {
+                                syncFrom(latestSyncedSize, arena);
+                            }
                         }
                     }
                 }
-            }
-        } catch (final Throwable cause) {
-            logger.error("{}", cause.getMessage(), cause);
-        } finally {
-            try {
-                executor.execute(this);
-            } catch (final RejectedExecutionException _) {
-                logger.warn("Rejected task because of closing executor!");
+            } catch (final Throwable cause) {
+                logger.error("{}", cause.getMessage(), cause);
+            } finally {
+                try {
+                    executor.execute(this);
+                } catch (final RejectedExecutionException _) {
+                    logger.warn("Rejected task because of closing executor!");
+                }
             }
         }
     }
@@ -270,6 +274,7 @@ final class GLFileSynchronizer implements Runnable, AutoCloseable {
         executor.submit(() -> {
             try {
                 lmdbManager.close();
+                closed = true;
             } catch (final Exception ex) {
                 logger.error("{}", ex.getMessage(), ex);
             }

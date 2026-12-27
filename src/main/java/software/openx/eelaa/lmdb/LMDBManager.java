@@ -30,7 +30,8 @@ import static software.openx.eelaa.lmdb.CursorOperations.*;
 import static software.openx.eelaa.lmdb.LMDBFlags.*;
 
 /**
- * {@link LMDB} manager. Must be closed by the thread that created the instance.
+ * {@link LMDB} manager. Must be closed by the thread that created the instance, and also never be used after close
+ * called.
  *
  * @author Alireza Pourtaghi
  */
