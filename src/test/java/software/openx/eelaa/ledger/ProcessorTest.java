@@ -1094,7 +1094,7 @@ public class ProcessorTest {
     public void test10MAccountsScale() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(10_000_000)
-                .initialWalletsPerAccountCap(5)
+                .initialWalletsPerAccountCap(4)
                 .succeededTransactionsCacheTTLSeconds(60)
                 .build());
 
@@ -1133,7 +1133,7 @@ public class ProcessorTest {
     public void testFetchAccount() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -1176,7 +1176,7 @@ public class ProcessorTest {
     public void testFetchWallet() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -1208,6 +1208,7 @@ public class ProcessorTest {
         assertEquals(2, destinationWallet.getAccount());
         assertEquals(1, destinationWallet.getWallet());
         assertEquals("IRR", destinationWallet.getCurrency());
+        assertEquals(1, destinationWallet.getBalance());
         assertEquals(0, destinationWallet.get_currentTurnAccumulatedAmount());
     }
 
