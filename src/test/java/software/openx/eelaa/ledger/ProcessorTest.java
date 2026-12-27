@@ -746,7 +746,7 @@ public class ProcessorTest {
     public void testSingleItemBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -772,7 +772,7 @@ public class ProcessorTest {
     public void testMultipleItemsBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -822,7 +822,7 @@ public class ProcessorTest {
     public void testSingleFailedInBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -872,7 +872,7 @@ public class ProcessorTest {
     public void testMultipleFailedInBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -922,7 +922,7 @@ public class ProcessorTest {
     public void testSingleItemAtomicBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -948,7 +948,7 @@ public class ProcessorTest {
     public void testMultipleItemsAtomicBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -998,7 +998,7 @@ public class ProcessorTest {
     public void testSingleFailedInAtomicBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -1046,7 +1046,7 @@ public class ProcessorTest {
     public void testMultipleFailedInAtomicBatch() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
