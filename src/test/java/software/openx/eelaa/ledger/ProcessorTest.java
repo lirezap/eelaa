@@ -535,7 +535,7 @@ public class ProcessorTest {
     public void testTransactionNotAllowed() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -593,7 +593,7 @@ public class ProcessorTest {
     public void testSourceWalletFinalBalanceArithmeticError() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -630,7 +630,7 @@ public class ProcessorTest {
     public void testBalanceNotEnough() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -641,7 +641,7 @@ public class ProcessorTest {
                 String.format("%d:1", System.currentTimeMillis()),
                 "IRR",
                 1,
-                10,
+                1,
                 "");
         processor.process(t1);
 
@@ -657,12 +657,12 @@ public class ProcessorTest {
 
         var t3 = new Transaction(
                 1,
-                1, 2,
+                1, 1,
                 1, 3,
                 String.format("%d:3", System.currentTimeMillis()),
                 "IRR",
-                3,
-                1,
+                Long.MAX_VALUE,
+                Long.MAX_VALUE,
                 "");
 
         processor.process(t2, t3);
@@ -677,7 +677,7 @@ public class ProcessorTest {
     public void testDestinationWalletFinalBalanceArithmeticError() {
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
@@ -712,7 +712,7 @@ public class ProcessorTest {
         var ts = System.currentTimeMillis();
         var processor = Processor.newInstance(new LedgerConfig.Builder()
                 .initialAccountsCap(1)
-                .initialWalletsPerAccountCap(1)
+                .initialWalletsPerAccountCap(2)
                 .succeededTransactionsCacheTTLSeconds(10)
                 .build());
 
